@@ -1,0 +1,16 @@
+---
+galaxy_info:
+  role_name: lighthouse
+  author: nikitarostorguev8837-alt
+  description: Deploy LightHouse static files and Nginx on Ubuntu
+  license: MIT
+  min_ansible_version: "2.10"
+  platforms:
+    - name: Ubuntu
+      versions:
+        - jammy
+  galaxy_tags:
+    - lighthouse
+    - clickhouse
+    - nginx
+dependencies: []

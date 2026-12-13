@@ -1,0 +1,59 @@
+---
+- name: Install LightHouse dependencies
+  ansible.builtin.apt:
+    name:
+      - nginx
+      - tar
+    state: present
+    update_cache: true
+
+- name: Create LightHouse installation directory
+  ansible.builtin.file:
+    path: "{{ lighthouse_install_dir }}"
+    state: directory
+    owner: "{{ lighthouse_web_user }}"
+    group: "{{ lighthouse_web_group }}"
+    mode: "0755"
+
+- name: Download LightHouse archive
+  ansible.builtin.get_url:
+    url: "{{ lighthouse_archive_url }}"
+    dest: "{{ lighthouse_archive_path }}"
+    mode: "0644"
+
+- name: Extract LightHouse static files
+  ansible.builtin.unarchive:
+    src: "{{ lighthouse_archive_path }}"
+    dest: "{{ lighthouse_install_dir }}"
+    remote_src: true
+    extra_opts:
+      - "--strip-components=1"
+    creates: "{{ lighthouse_install_dir }}/index.html"
+
+- name: Deploy LightHouse Nginx configuration
+  ansible.builtin.template:
+    src: lighthouse.conf.j2
+    dest: "{{ lighthouse_nginx_config_path }}"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart Nginx
+
+- name: Enable LightHouse Nginx site
+  ansible.builtin.file:
+    src: "{{ lighthouse_nginx_config_path }}"
+    dest: "{{ lighthouse_nginx_link_path }}"
+    state: link
+  notify: Restart Nginx
+
+- name: Disable default Nginx site
+  ansible.builtin.file:
+    path: "{{ lighthouse_default_site_path }}"
+    state: absent
+  notify: Restart Nginx
+
+- name: Ensure Nginx service is running
+  ansible.builtin.service:
+    name: "{{ lighthouse_service_name }}"
+    state: "{{ lighthouse_service_state }}"
+    enabled: "{{ lighthouse_service_enabled }}"

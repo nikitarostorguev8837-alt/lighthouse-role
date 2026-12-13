@@ -1,0 +1,7 @@
+---
+lighthouse_archive_name: "lighthouse-{{ lighthouse_version }}.tar.gz"
+lighthouse_archive_url: "https://github.com/VKCOM/lighthouse/archive/refs/heads/{{ lighthouse_version }}.tar.gz"
+lighthouse_archive_path: "/tmp/{{ lighthouse_archive_name }}"
+lighthouse_nginx_config_path: "/etc/nginx/sites-available/lighthouse.conf"
+lighthouse_nginx_link_path: "/etc/nginx/sites-enabled/lighthouse.conf"
+lighthouse_default_site_path: "/etc/nginx/sites-enabled/default"
